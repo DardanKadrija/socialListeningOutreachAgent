@@ -27,13 +27,7 @@ function getClient() {
   return client;
 }
 
-function firstName(post) {
-  const name = post.authorName || post.author || '';
-  if (name.startsWith('u/') || name.includes('.') || name.includes('_')) return 'there';
-  return name.split(' ')[0] || 'there';
-}
-
-function fromTemplate(post, scoring) {
+function fromTemplate(scoring) {
   let text = templates.fallback;
   if (scoring.sensitive) {
     text = templates.sensitive;
@@ -41,7 +35,7 @@ function fromTemplate(post, scoring) {
     const hit = scoring.reasons.find((r) => templates.bySignal[r.id]);
     if (hit) text = templates.bySignal[hit.id];
   }
-  return text.replaceAll('{name}', firstName(post));
+  return text;
 }
 
 async function fromClaude(post, scoring) {
@@ -77,7 +71,7 @@ async function suggestReply(post, scoring) {
       error = err.message;
     }
   }
-  if (!text) text = fromTemplate(post, scoring);
+  if (!text) text = fromTemplate(scoring);
 
   return { text, source, flaggedWords: checkReply(text), error };
 }

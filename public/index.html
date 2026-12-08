@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Social Listening Outreach</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Social Listening Outreach</h1>
+    <nav>
+      <button class="tab active" data-tab="search">Find leads</button>
+      <button class="tab" data-tab="log">Contact log</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="status" class="status"></div>
+
+    <section id="tab-search">
+      <form id="search-form">
+        <label>Keywords or hashtags, separated by commas
+          <input id="keywords" placeholder="new baby, #newdad, first home" required>
+        </label>
+        <div class="options">
+          <label><input type="checkbox" name="platform" value="bluesky" checked> Bluesky</label>
+          <label><input type="checkbox" name="platform" value="reddit" checked> Reddit</label>
+          <label><input type="checkbox" id="sample-only"> Sample data only</label>
+          <label><input type="checkbox" id="show-filtered"> Show filtered-out posts</label>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <div id="notices"></div>
+      <p id="summary" class="summary"></p>
+      <div id="leads"></div>
+    </section>
+
+    <section id="tab-log" hidden>
+      <table>
+        <thead><tr><th>When</th><th>Platform</th><th>Person</th><th>Score</th><th>Message</th></tr></thead>
+        <tbody id="log-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <p class="footer">Nothing is sent from this tool. You copy each reply and post it yourself.</p>
+
+  <template id="lead-template">
+    <article class="lead">
+      <div class="lead-head">
+        <span class="score"></span>
+        <span class="badge platform"></span>
+        <span class="badge sample" hidden>Sample</span>
+        <strong class="author"></strong>
+        <span class="context"></span>
+        <span class="date"></span>
+        <a class="open" target="_blank" rel="noopener noreferrer">Open post</a>
+      </div>
+      <div class="flag sensitive" hidden>Sensitive: condolences only, no outreach angle.</div>
+      <div class="flag contacted" hidden></div>
+      <div class="reasons"></div>
+      <p class="post-title"></p>
+      <p class="post-text"></p>
+      <div class="reply">
+        <label>Suggested reply <span class="reply-source"></span></label>
+        <textarea rows="3"></textarea>
+        <div class="flag warn" hidden></div>
+        <div class="actions">
+          <button class="copy">Copy reply</button>
+          <button class="mark">Mark as contacted</button>
+          <button class="redraft secondary">Redraft</button>
+          <button class="skip secondary">Skip</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

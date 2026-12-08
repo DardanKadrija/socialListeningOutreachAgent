@@ -31,7 +31,7 @@ async function searchAll({ keywords, platforms, sampleOnly = false, limit = 25 }
         try {
           found = await source.search(keyword, limit);
         } catch (err) {
-          notices.push(`${platform}: ${err.message}. Showing sample data for "${keyword}".`);
+          notices.push(`${platform}: ${err.message}. Showing sample data instead.`);
           found = sample.search(keyword, platform);
         }
       }

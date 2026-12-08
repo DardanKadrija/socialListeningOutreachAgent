@@ -5,13 +5,10 @@
 const samplePosts = require('../../data/sample-posts.json');
 
 function search(query, platform) {
-  const words = query.toLowerCase().replace(/#/g, '').split(/\s+/).filter(Boolean);
+  const phrase = query.toLowerCase().replace(/^#/, '');
   return samplePosts
     .filter((p) => p.platform === platform)
-    .filter((p) => {
-      const text = `${p.title} ${p.text}`.toLowerCase();
-      return words.every((w) => text.includes(w));
-    })
+    .filter((p) => `${p.title} ${p.text}`.toLowerCase().includes(phrase))
     .map((p) => ({ ...p, isSample: true }));
 }
 
