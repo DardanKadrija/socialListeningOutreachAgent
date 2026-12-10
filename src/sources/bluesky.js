@@ -33,6 +33,8 @@ async function search(query, limit = 25) {
   if (hasCredentials()) {
     if (!session) await signIn();
     headers.Authorization = `Bearer ${session.accessJwt}`;
+    // Ask the sign-in server to pass the search on to Bluesky's main app server.
+    headers['atproto-proxy'] = 'did:web:api.bsky.app#bsky_appview';
     base = SIGNED_IN_API;
   }
 
@@ -42,7 +44,11 @@ async function search(query, limit = 25) {
   if (res.status === 401 && session) {
     session = null; // token expired: sign in again next time
   }
-  if (!res.ok) throw new Error(`Bluesky search failed (${res.status})`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const mode = session ? 'signed in' : 'not signed in';
+    throw new Error(`Bluesky search failed (${res.status}, ${mode}${body.message ? `: ${body.message}` : ''})`);
+  }
 
   const data = await res.json();
   return (data.posts || []).map(toPost);
