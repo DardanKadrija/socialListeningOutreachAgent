@@ -141,7 +141,14 @@ function renderLead(lead) {
 async function draft(card, lead, attempt = 0) {
   const textarea = $('textarea', card);
   textarea.value = 'Drafting…';
-  const reply = await api('/api/reply', { post: lead.post, scoring: lead.scoring, attempt });
+  let reply;
+  try {
+    reply = await api('/api/reply', { post: lead.post, scoring: lead.scoring, attempt });
+  } catch (err) {
+    textarea.value = '';
+    $('.reply-source', card).textContent = `(could not draft a reply: ${err.message}. Write one yourself or press Redraft.)`;
+    return;
+  }
   textarea.value = reply.text;
   $('.reply-source', card).textContent =
     reply.source === 'ai'
