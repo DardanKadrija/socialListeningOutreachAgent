@@ -2,7 +2,7 @@
 // Docs: https://github.com/reddit-archive/reddit/wiki/OAuth2
 //
 // Note: Reddit stopped accepting new Data API access requests on Oct 31, 2026.
-// Without credentials this source is skipped and the app uses sample data instead.
+// Without credentials this source is skipped.
 
 let token = null; // { value, expiresAt }
 

@@ -13,13 +13,13 @@ npm start              # http://localhost:3000
 npm test               # scoring engine and age parser tests
 ```
 
-Needs Node 22 or newer. With no credentials at all, the app still runs on the saved sample posts
-(tick "Sample data only", or it falls back on its own when a source fails).
+Needs Node 22 or newer. Mastodon works with no setup. Bluesky needs an app password in `.env`.
+Reddit needs Data API credentials, and is skipped without them.
 
 ## How it works
 
 ```
-keywords ──► sources (Bluesky, Mastodon, Reddit, or sample data) ──► scoring engine + rules.js ──► review screen
+keywords ──► sources (Bluesky, Mastodon, Reddit) ──► scoring engine + rules.js ──► review screen
                                                                                      │
                                                        reply draft (Claude or template) + word check
                                                                                      │
@@ -31,8 +31,7 @@ keywords ──► sources (Bluesky, Mastodon, Reddit, or sample data) ──►
 | `src/sources/bluesky.js` | Official AT Protocol `searchPosts`. Signs in with an app password if one is set. |
 | `src/sources/mastodon.js` | Official Mastodon API, public hashtag timelines (no account needed). |
 | `src/sources/reddit.js` | Official Reddit Data API, application-only OAuth. |
-| `src/sources/sample.js` | Saved sample posts, used as a fallback. Marked "Sample" in the UI. |
-| `src/search.js` | Runs every keyword on every chosen platform and removes duplicates. |
+| `src/search.js` | Runs every keyword on every chosen platform and removes duplicates. Live data only. |
 | `src/scoring/rules.js` | **The lead rules: signals, phrases, weights, age bands, threshold.** Hand-written. |
 | `src/scoring/engine.js` | Adds up the weights. Has no opinions of its own. |
 | `src/scoring/age.js` | Reads an age only when the author states it ("I'm 34", "34M"). Never guesses. |

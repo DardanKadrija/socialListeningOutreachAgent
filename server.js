@@ -23,7 +23,7 @@ app.get('/api/status', (req, res) => {
   res.json({
     sources: {
       bluesky: bluesky.hasCredentials() ? 'signed in' : 'public API (no sign-in)',
-      reddit: reddit.hasCredentials() ? 'API credentials set' : 'not configured: sample data only',
+      reddit: reddit.hasCredentials() ? 'API credentials set' : 'not configured (skipped)',
       mastodon: `public hashtags on ${process.env.MASTODON_INSTANCE || 'mastodon.social'}`,
     },
     aiReplies: Boolean(process.env.ANTHROPIC_API_KEY),
@@ -31,13 +31,13 @@ app.get('/api/status', (req, res) => {
   });
 });
 
-// Search, score and rank. Body: { keywords: "new baby, #newdad", platforms: ["bluesky", "mastodon"], sampleOnly: false }
+// Search, score and rank. Body: { keywords: "new baby, #newdad", platforms: ["bluesky", "mastodon"] }
 app.post('/api/search', async (req, res) => {
   const keywords = parseKeywords(req.body.keywords);
-  const platforms = req.body.platforms || ['bluesky', 'reddit', 'mastodon'];
+  const platforms = req.body.platforms || ['bluesky', 'mastodon'];
   if (keywords.length === 0) return res.status(400).json({ error: 'Enter at least one keyword' });
 
-  const { posts, notices } = await searchAll({ keywords, platforms, sampleOnly: Boolean(req.body.sampleOnly) });
+  const { posts, notices } = await searchAll({ keywords, platforms });
   const contacted = contacts.byAuthor();
 
   const leads = posts

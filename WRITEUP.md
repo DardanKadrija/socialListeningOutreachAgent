@@ -12,9 +12,9 @@ the contact. Nothing is ever sent by the app.
 **Official APIs only: Bluesky, Mastodon and Reddit.** The brief allows only public data and official APIs.
 Bluesky's search API is free with a signed-in app password. Mastodon's public hashtag timelines need
 no account at all, so a keyword like "new baby" becomes #newbaby. Reddit has an official Data API, but it
-stopped accepting new access requests on Oct 31, 2026, so Reddit runs on saved sample data unless
-credentials already exist. Every source falls back to sample posts if it fails, so the demo never breaks,
-and sample posts are clearly badged in the UI.
+stopped accepting new access requests on Oct 31, 2026. The Reddit client is built and works with existing
+credentials, but without them Reddit is skipped. Everything shown in the app is live data; a small set of
+hand-written sample posts is kept only as a test fixture for the scoring rules.
 
 **Approaches I considered and rejected.** The task is really two problems: collecting a large dataset, and
 filtering it down to leads worth calling. The biggest dataset would come from:
@@ -33,8 +33,10 @@ should: a new baby is good (+0.5), but a new baby plus a stated age of 21 (−1)
 age 45 (+1.2) plus unemployed (−2.5) is not either. The final weights follow the same idea on a different scale: life events that add a dependant or a big debt score highest (new baby +3, house +2.5), business and marriage less, and anything suggesting someone can't take on a new monthly cost right now cuts hard (unemployed −3). Noise like pets, TV shows and ads is pushed down or vetoed, and a stated age of 25–45 adds a point. A lead needs a score of 2: one strong life event passes alone, a weaker one needs a second signal.
 Testing on live data changed the rules a lot. The first version passed 90 of 108 real posts for "new baby",
 mostly shops and parenting blogs tagging #newbaby. So the filter now ignores words inside hashtags, cuts
-posts with links or with no first-person words ("I", "my", "our"), vetoes shop language, and drops posts
-older than 30 days, since a reply weeks later is too late.
+posts with links or with no first-person words ("I", "my", "our"), cuts posts about someone else's baby
+("refusing to meet his newborn"), vetoes shop language, and drops posts older than 30 days, since a reply
+weeks later is too late. A known limit: keyword rules can't always tell a parent from someone writing about
+one, or from roleplay and old memories, so a person still reviews every lead.
 Two rules keep it honest: age and job status count only when the post states them outright, never guessed,
 and every lead card shows which signals fired and what each added, so any score can be explained.
 All weights live in one file (`src/scoring/rules.js`), so tuning them is a one-line change.
@@ -48,12 +50,14 @@ message. Posts about a loss are flagged and get condolences only. A word check w
 draft mentions insurance, prices or links.
 
 **Assumptions, since my questions weren't answered in time:** US and English only; replies come from an
-agent's personal account; free API tiers plus sample data are fine for the demo.
+agent's personal account; free API tiers are fine for the demo.
 
 ## What I'd build next with another month
 
 - A labelled set of a few hundred posts (good lead / bad lead) to measure the filter's precision before
   and after each weight change, instead of tuning by eye.
+- Better detection of whose news a post is (a small classifier trained on that labelled set), since keyword
+  rules still let some posts about other people's babies through.
 - Recency and engagement in the score, plus a daily scheduled search that queues new leads.
 - Team features: logins, assigning leads to agents, and the contact log in a shared database or the CRM.
 - Spanish-language rules for the Puerto Rico team.

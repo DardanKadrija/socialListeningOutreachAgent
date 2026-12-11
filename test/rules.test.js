@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const rules = require('../src/scoring/rules');
 const { scorePost, checkRules } = require('../src/scoring/engine');
-const samples = require('../data/sample-posts.json');
+const samples = require('./fixtures/sample-posts.json');
 
 const byId = (n) => ({ ...samples.find((p) => p.id.endsWith(`:${n}`)), isSample: true });
 const passes = (n) => scorePost(byId(n), rules).passes;
@@ -66,4 +66,13 @@ test('still keeps a real announcement with hashtags', () => {
 test('"baby girl" only counts when it is theirs', () => {
   assert.equal(scorePost(live('Starting the week on two hours of sleep and this baby girl is not having a good time'), rules).passes, false);
   assert.equal(scorePost(live('Our baby girl arrived last night and we are over the moon'), rules).passes, true);
+});
+
+test("drops news about someone else's baby", () => {
+  assert.equal(scorePost(live('The actor is refusing to meet his newborn, according to reports'), rules).passes, false);
+  assert.equal(scorePost(live('His autobiography says the song was written with a friend whose father had just died and had a new baby. I loved it.'), rules).passes, false);
+});
+
+test('a real announcement that quotes a link still passes', () => {
+  assert.equal(scorePost(live('Our newborn son is finally home and we are so happy! Photos here https://example.com/photos'), rules).passes, true);
 });

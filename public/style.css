@@ -28,7 +28,6 @@ input[type=text], #keywords { width: 100%; padding: 8px; margin-top: 6px; font: 
 .score { font-weight: 700; padding: 2px 8px; border-radius: 12px; background: #e7f6ec; color: #1c6b3a; }
 .score.low { background: #fdecec; color: #9b1c1c; }
 .badge { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: #eceff3; }
-.badge.sample { background: #fff0c2; }
 .context, .date { color: #5b6475; }
 .reasons { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .reason { font-size: 12px; padding: 2px 8px; border-radius: 12px; background: #eef2fb; }

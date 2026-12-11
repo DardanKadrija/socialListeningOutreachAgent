@@ -1,10 +1,9 @@
 // Runs one search across the chosen platforms, for every keyword the user typed.
-// If a live platform is not available, it falls back to sample data and says so in `notices`.
+// Live data only. If a platform fails or isn't configured, it is skipped and `notices` says why.
 
 const bluesky = require('./sources/bluesky');
 const reddit = require('./sources/reddit');
 const mastodon = require('./sources/mastodon');
-const sample = require('./sources/sample');
 
 const LIVE_SOURCES = { bluesky, reddit, mastodon };
 
@@ -16,7 +15,7 @@ function parseKeywords(input) {
     .filter(Boolean);
 }
 
-async function searchAll({ keywords, platforms, sampleOnly = false, limit = 25 }) {
+async function searchAll({ keywords, platforms, limit = 25 }) {
   const posts = new Map(); // id -> post, so the same post found by two keywords is kept once
   const notices = [];
 
@@ -24,17 +23,18 @@ async function searchAll({ keywords, platforms, sampleOnly = false, limit = 25 }
     const source = LIVE_SOURCES[platform];
     if (!source) continue;
 
+    if (!source.hasCredentials()) {
+      notices.push(`${platform}: skipped, no API credentials in .env.`);
+      continue;
+    }
+
     for (const keyword of keywords) {
       let found;
-      if (sampleOnly) {
-        found = sample.search(keyword, platform);
-      } else {
-        try {
-          found = await source.search(keyword, limit);
-        } catch (err) {
-          notices.push(`${platform}: ${err.message}. Showing sample data instead.`);
-          found = sample.search(keyword, platform);
-        }
+      try {
+        found = await source.search(keyword, limit);
+      } catch (err) {
+        notices.push(`${platform}: ${err.message}. Skipped "${keyword}".`);
+        continue;
       }
       for (const post of found) {
         post.matchedKeywords = [...(posts.get(post.id)?.matchedKeywords || []), keyword];

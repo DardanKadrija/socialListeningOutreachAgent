@@ -12,6 +12,7 @@ function readAll() {
 }
 
 function writeAll(contacts) {
+  fs.mkdirSync(path.dirname(FILE), { recursive: true });
   fs.writeFileSync(FILE, JSON.stringify(contacts, null, 2));
 }
 

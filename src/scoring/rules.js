@@ -176,9 +176,20 @@ module.exports = {
       phrases: [/\b(i|i'm|im|i've|my|me|we|we're|we've|our|us)\b/i],
     },
     {
+      id: 'someone_elses_baby',
+      label: "Someone else's baby",
+      weight: -3,
+      sensitive: false,
+      // News, books and gossip: "refusing to meet his newborn", "whose father ... had a new baby".
+      phrases: [
+        /\b(he|she|they|his|her|their|whose|the couple)\b[^.!?\n]{0,40}\b(new baby|newborn|baby (boy|girl))\b/i,
+        'autobiography', 'celebrity', 'royal baby',
+      ],
+    },
+    {
       id: 'has_link',
       label: 'Shares a link',
-      weight: -2,
+      weight: -1,
       sensitive: false,
       // People announcing their own news rarely link out. Blogs and shops do.
       phrases: [/https?:\/\//i, /\bwww\./i, /\b[a-z0-9-]+\.(com|org|net|site|shop|store|blog)\b/i],

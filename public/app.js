@@ -52,7 +52,6 @@ $('#search-form').addEventListener('submit', async (e) => {
     const result = await api('/api/search', {
       keywords: $('#keywords').value,
       platforms: [...document.querySelectorAll('input[name=platform]:checked')].map((i) => i.value),
-      sampleOnly: $('#sample-only').checked,
     });
     lastLeads = result.leads;
     showNotices(result.notices);
@@ -101,7 +100,6 @@ function renderLead(lead) {
   if (!scoring.passes) score.classList.add('low');
 
   $('.platform', card).textContent = post.platform;
-  $('.sample', card).hidden = !post.isSample;
   $('.author', card).textContent = post.authorName;
   $('.context', card).textContent = post.context;
   $('.date', card).textContent = formatDate(post.createdAt);
@@ -185,6 +183,11 @@ function setupReply(card, lead) {
     $('.mark', card).disabled = true;
     $('.mark', card).textContent = 'Contacted';
   });
+
+  if (lead.contactedAt) {
+    $('.mark', card).disabled = true;
+    $('.mark', card).textContent = 'Contacted';
+  }
 
   $('.redraft', card).addEventListener('click', () => draft(card, lead));
   $('.skip', card).addEventListener('click', () => card.remove());
