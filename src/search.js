@@ -3,9 +3,10 @@
 
 const bluesky = require('./sources/bluesky');
 const reddit = require('./sources/reddit');
+const mastodon = require('./sources/mastodon');
 const sample = require('./sources/sample');
 
-const LIVE_SOURCES = { bluesky, reddit };
+const LIVE_SOURCES = { bluesky, reddit, mastodon };
 
 // "new baby, #newdad" -> ["new baby", "newdad"]
 function parseKeywords(input) {

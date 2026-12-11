@@ -25,7 +25,7 @@ function formatDate(iso) {
 async function loadStatus() {
   const s = await api('/api/status');
   const box = $('#status');
-  box.textContent = `Bluesky: ${s.sources.bluesky} · Reddit: ${s.sources.reddit} · Replies: ${s.aiReplies ? 'drafted by Claude' : 'templates'}`;
+  box.textContent = `Bluesky: ${s.sources.bluesky} · Reddit: ${s.sources.reddit} · Mastodon: ${s.sources.mastodon} · Replies: ${s.aiReplies ? 'drafted by Claude' : 'templates'}`;
   if (s.ruleProblems.length) {
     const list = document.createElement('ul');
     for (const p of s.ruleProblems) {

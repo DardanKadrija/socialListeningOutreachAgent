@@ -262,5 +262,53 @@
     "text": "Quit corporate to start my own business at 52. Everyone said I'm too old. Watch me. #entrepreneur",
     "context": "",
     "createdAt": "2026-12-04T14:25:00Z"
+  },
+  {
+    "id": "sample:mastodon:23",
+    "platform": "mastodon",
+    "author": "sample_user_23@mastodon.example",
+    "authorName": "sample_user_23@mastodon.example",
+    "authorUrl": null,
+    "url": null,
+    "title": "",
+    "text": "Our son arrived at 3am after a very long night. 8lbs, all fingers and toes. I'm 33 and have never been this tired or this happy. #newbaby #newdad",
+    "context": "",
+    "createdAt": "2026-12-06T09:10:00Z"
+  },
+  {
+    "id": "sample:mastodon:24",
+    "platform": "mastodon",
+    "author": "sample_user_24@mastodon.example",
+    "authorName": "sample_user_24@mastodon.example",
+    "authorUrl": null,
+    "url": null,
+    "title": "",
+    "text": "Keys in hand! After renting for 12 years we finally bought our first home. #firsthome #homeowner",
+    "context": "",
+    "createdAt": "2026-12-05T16:40:00Z"
+  },
+  {
+    "id": "sample:mastodon:25",
+    "platform": "mastodon",
+    "author": "sample_user_25@mastodon.example",
+    "authorName": "sample_user_25@mastodon.example",
+    "authorUrl": null,
+    "url": null,
+    "title": "",
+    "text": "Launched my own business today: a small repair shop. Scary and exciting. #smallbusiness",
+    "context": "",
+    "createdAt": "2026-12-04T12:00:00Z"
+  },
+  {
+    "id": "sample:mastodon:26",
+    "platform": "mastodon",
+    "author": "sample_user_26@mastodon.example",
+    "authorName": "sample_user_26@mastodon.example",
+    "authorUrl": null,
+    "url": null,
+    "title": "",
+    "text": "Selling my old crib, great condition, DM me. #newbaby",
+    "context": "",
+    "createdAt": "2026-12-06T11:30:00Z"
   }
 ]

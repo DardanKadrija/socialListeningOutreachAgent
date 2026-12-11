@@ -12,6 +12,7 @@ const { checkReply } = require('./src/replies/guardrails');
 const contacts = require('./src/contacts');
 const bluesky = require('./src/sources/bluesky');
 const reddit = require('./src/sources/reddit');
+const mastodon = require('./src/sources/mastodon');
 
 const app = express();
 app.use(express.json());
@@ -23,16 +24,17 @@ app.get('/api/status', (req, res) => {
     sources: {
       bluesky: bluesky.hasCredentials() ? 'signed in' : 'public API (no sign-in)',
       reddit: reddit.hasCredentials() ? 'API credentials set' : 'not configured: sample data only',
+      mastodon: `public hashtags on ${process.env.MASTODON_INSTANCE || 'mastodon.social'}`,
     },
     aiReplies: Boolean(process.env.ANTHROPIC_API_KEY),
     ruleProblems: checkRules(rules),
   });
 });
 
-// Search, score and rank. Body: { keywords: "new baby, #newdad", platforms: ["reddit"], sampleOnly: false }
+// Search, score and rank. Body: { keywords: "new baby, #newdad", platforms: ["bluesky", "mastodon"], sampleOnly: false }
 app.post('/api/search', async (req, res) => {
   const keywords = parseKeywords(req.body.keywords);
-  const platforms = req.body.platforms || ['bluesky', 'reddit'];
+  const platforms = req.body.platforms || ['bluesky', 'reddit', 'mastodon'];
   if (keywords.length === 0) return res.status(400).json({ error: 'Enter at least one keyword' });
 
   const { posts, notices } = await searchAll({ keywords, platforms, sampleOnly: Boolean(req.body.sampleOnly) });
