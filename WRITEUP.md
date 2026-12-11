@@ -1,55 +1,74 @@
 # Write-up: Social Listening Outreach Agent
 
-<!-- One page. Replace every TODO with your own words before submitting. -->
-
 ## What it does
 
-TODO: two sentences in your words. (Keywords in, public posts found on Bluesky and Reddit,
-scored as leads with my own rules, short human reply drafted, a person posts it by hand.)
+You type a few keywords or hashtags. The app searches public posts on Bluesky and Reddit through their
+official APIs, scores each author as a lead with weighted rules, and drafts a short,
+human first reply for each lead that passes. A reviewer edits the reply, posts it themselves, and logs
+the contact. Nothing is ever sent by the app.
 
 ## Decisions and why
 
-**Sources: Bluesky and Reddit through their official APIs.** The brief allows only public data
-and official APIs. Bluesky's search API is free and open. Reddit has an official Data API, but it
+**Official APIs only: Bluesky and Reddit.** The brief allows only public data and official APIs.
+Bluesky's search API is free with a signed-in app password. Reddit has an official Data API, but it
 stopped accepting new access requests on Oct 31, 2026, so Reddit runs on saved sample data unless
-credentials exist. Every source falls back to sample posts if it fails, so the demo never breaks.
+credentials already exist. Every source falls back to sample posts if it fails, so the demo never breaks,
+and sample posts are clearly badged in the UI.
 
-**Approaches I considered and rejected:**
-- *Scraping X, Facebook, Instagram and Quora with proxies, captcha solvers and bot accounts.*
-  This gives by far the largest dataset, but it breaks each platform's terms, which the brief rules out.
-- *Image and video signals,* e.g. scanning Facebook photos for a newborn or running OCR on Instagram Reels.
-  Strong signals, but they need scraping, and analysing people's family photos goes too far for a first contact.
-- *Paid X and Meta APIs.* Search access is expensive and not justified for a prototype.
-- *LinkedIn.* It offers no public search API.
-- TODO: anything else you thought through.
+**Approaches I considered and rejected.** The task is really two problems: collecting a large dataset, and
+filtering it down to leads worth calling. The biggest dataset would come from:
+- *Scraping X, Facebook, Instagram and Quora* with proxies, captcha solvers and bot accounts.
+- *Image and video signals*, e.g. detecting a newborn in Facebook photos or OCR on Instagram Reels.
+- *Paid X and Meta API tiers.*
 
-**Lead scoring is mine, not AI's.** TODO: explain your signals and weights, and why. For example,
-why a new baby counts for more or less than a new house, why a stated age of 21 lowers a lead,
-how you picked `minScore`. Mention that ages and job status only count when the post states them.
+I rejected the first two because they break each platform's terms, which the brief rules out (and image
+analysis of people's families is too invasive for a first contact). Paid tiers cost too much for a prototype.
+LinkedIn has no public search API. So I chose the smallest dataset and put the effort into the filter.
 
-**Nothing is sent automatically.** The reviewer edits the draft, copies it, posts it from their own
-account in the original thread, and clicks "Mark as contacted". The log records who, when, where and
-the exact words, and later searches show "already contacted" so nobody gets two messages.
+**Filtering is weighted signals, kept in one file.** Each post is checked for signals such as a
+new baby, a house purchase or a job loss. Each signal has a weight, and the score is their sum plus a weight
+for the author's age band. A lead passes above a threshold. This makes combinations work the way they
+should: a new baby is good (+0.5), but a new baby plus a stated age of 21 (−1) is not, and a new baby plus
+age 45 (+1.2) plus unemployed (−2.5) is not either. The final weights follow the same idea on a different scale: life events that add a dependant or a big debt score highest (new baby +3, house +2.5), business and marriage less, and anything suggesting someone can't take on a new monthly cost right now cuts hard (unemployed −3). Noise like pets, TV shows and ads is pushed down or vetoed, and a stated age of 25–45 adds a point. A lead needs a score of 2: one strong life event passes alone, a weaker one needs a second signal.
+Two rules keep it honest: age and job status count only when the post states them outright, never guessed,
+and every lead card shows which signals fired and what each added, so any score can be explained.
+All weights live in one file (`src/scoring/rules.js`), so tuning them is a one-line change.
 
-**Tone.** Replies are written as a person, not a company, with no insurance mention, links or asks in the
-first message. Loss posts get condolences only. A word check warns if a draft breaks these rules.
+**A person in the loop.** The reviewer edits the draft, copies it, posts it from their own account in the
+original thread, and clicks "Mark as contacted". The log records who, when, where and the exact words,
+and later searches show "already contacted" so nobody gets two messages.
 
-**Assumptions, since my questions weren't answered in time:** US and English only; replies come
-from an agent's personal account; the free API tiers plus sample data are fine for the demo.
+**Tone.** Replies sound like a person, not a company: no mention of insurance, links or asks in a first
+message. Posts about a loss are flagged and get condolences only. A word check warns the reviewer if a
+draft mentions insurance, prices or links.
+
+**Assumptions, since my questions weren't answered in time:** US and English only; replies come from an
+agent's personal account; free API tiers plus sample data are fine for the demo.
 
 ## What I'd build next with another month
 
-TODO: your picks. Ideas:
-- Score how recent and how engaged a post is, and re-score saved leads when the rules change.
-- A small labelled set of good and bad leads to measure the rules (precision) before changing weights.
-- Team features: logins, assigning leads, and a shared contact log in a real database.
-- Spanish-language posts and rules (useful for the Puerto Rico team).
-- More official sources (Mastodon, YouTube comments API) and scheduled daily searches.
-- A follow-up reminder for people who reply back, connected to the CRM.
+- A labelled set of a few hundred posts (good lead / bad lead) to measure the filter's precision before
+  and after each weight change, instead of tuning by eye.
+- Recency and engagement in the score, plus a daily scheduled search that queues new leads.
+- Team features: logins, assigning leads to agents, and the contact log in a shared database or the CRM.
+- Spanish-language rules for the Puerto Rico team.
+- More official sources (Mastodon, YouTube comments API).
 
 ## Where AI helped, and where it got things wrong
 
-TODO: fill this in truthfully. Be specific, e.g. which parts were written with AI help
-(plumbing, API calls, UI), what you checked or rewrote, and anything it got wrong
-(an outdated API detail, a regex that matched too much, a tone that sounded salesy).
-State plainly that the scoring rules and weights in `src/scoring/rules.js` were designed by you.
+I used Claude as a coding assistant. It wrote most of the plumbing: the Bluesky and Reddit API clients,
+the Express server, the review screen, the reply templates and the tests. I reviewed and ran all of it.
+Reply drafts in the app can also come from Claude, with strict rules in the prompt.
+For the scoring rules, Claude drafted a first set of signals and weights from the idea above. I reviewed
+them against the sample posts and real Bluesky results and tuned them, and the tests in `test/rules.test.js`
+pin down the cases I care about (for example, the 21-year-old new dad and the new mom who was just laid off
+must not pass). TODO: note any weights you changed yourself.
+
+Where it got things wrong:
+- It assumed Bluesky's public search endpoint works without signing in. It returned 403, so we had to
+  add app-password sign-in and route the search through the signed-in server.
+- Its first sample-data search matched single words, so "new baby" also matched "#newdad". I changed it to
+  match the whole phrase.
+- Its first reply templates said "Congratulations, there!" when a handle wasn't a real name.
+- It couldn't reach Bluesky or Reddit from its own sandbox, so live testing had to happen on my machine.
+- TODO: anything else you noticed.
