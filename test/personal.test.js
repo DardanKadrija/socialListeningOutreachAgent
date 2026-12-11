@@ -64,3 +64,17 @@ test('never says anything the word check flags', () => {
 test('returns null when there is nothing specific to say', () => {
   assert.equal(personalReply(post('hello'), scoring('getting_married')), null);
 });
+
+test('says "your business" at most once when the post names no kind of business', () => {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const reply = personalReply(post('Started my own business this week', 'b' + attempt), scoring('starting_business'), attempt);
+    assert.ok((reply.match(/your business/g) || []).length <= 1, reply);
+  }
+});
+
+test('new veto and penalty signals are never the life event a reply is about', () => {
+  const s = { reasons: [{ id: 'long_ago' }, { id: 'pregnancy_loss_or_trying' }, { id: 'adult_content' }], sensitive: false };
+  assert.equal(personalReply(post('anything'), s), null);
+  const baby = personalReply(post('Our newborn son is here'), { reasons: [{ id: 'new_baby' }, { id: 'long_ago' }], sensitive: false });
+  assert.match(baby, /congrat/i);
+});

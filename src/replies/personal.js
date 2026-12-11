@@ -149,7 +149,7 @@ function businessReply(d, pick) {
       : pick([`Congratulations on starting ${what}! That takes real courage.`, `Good for you for starting ${what}.`]),
   );
   if (d.firstSale) parts.push(pick(['There is nothing like that first sale.', 'That first customer is a moment to remember.']));
-  parts.push(pick(['What has surprised you most so far?', 'What made you decide to go for it?', `What are you most excited about with ${what}?`]));
+  parts.push(pick(['What has surprised you most so far?', 'What made you decide to go for it?', what === 'your business' ? 'What are you most excited about?' : `What are you most excited about with ${what}?`]));
   return parts.join(' ');
 }
 
