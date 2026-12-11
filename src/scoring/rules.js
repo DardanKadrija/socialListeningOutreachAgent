@@ -57,7 +57,7 @@ module.exports = {
       sensitive: false,
       phrases: [
         'new baby', 'newborn', 'was born', 'were born', 'gave birth', 'just had our baby',
-        'had our baby', 'welcomed our', 'welcome to the world', 'baby boy', 'baby girl',
+        'had our baby', 'welcomed our', 'welcome to the world', /\b(our|my) (new )?baby (boy|girl)\b/i,
         'new dad', 'new mom', 'became a dad', 'became a mom',
         /\bbaby #?\d\b/i, /\b(twins|triplets|son|daughter|baby) (arrived|is here|are here)\b/i,
       ],

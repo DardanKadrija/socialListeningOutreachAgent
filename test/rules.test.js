@@ -62,3 +62,8 @@ test('still keeps a real announcement with hashtags', () => {
   const r = scorePost(live('Welcome to the world, little Theo! Born this morning. Mom and baby are healthy and I am a mess of happy tears. #newdad'), rules);
   assert.equal(r.passes, true);
 });
+
+test('"baby girl" only counts when it is theirs', () => {
+  assert.equal(scorePost(live('Starting the week on two hours of sleep and this baby girl is not having a good time'), rules).passes, false);
+  assert.equal(scorePost(live('Our baby girl arrived last night and we are over the moon'), rules).passes, true);
+});
