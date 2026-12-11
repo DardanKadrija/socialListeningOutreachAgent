@@ -16,6 +16,11 @@ const mastodon = require('./src/sources/mastodon');
 
 const app = express();
 app.use(express.json());
+// Express 5 leaves req.body undefined when a request has no JSON body. Treat that as an empty body.
+app.use((req, res, next) => {
+  req.body ??= {};
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // What is configured, so the UI can show it honestly.
@@ -36,6 +41,9 @@ app.post('/api/search', async (req, res) => {
   const keywords = parseKeywords(req.body.keywords);
   const platforms = req.body.platforms || ['bluesky', 'mastodon'];
   if (keywords.length === 0) return res.status(400).json({ error: 'Enter at least one keyword' });
+  if (!Array.isArray(platforms) || platforms.length === 0) {
+    return res.status(400).json({ error: 'Pick at least one platform' });
+  }
 
   const { posts, notices } = await searchAll({ keywords, platforms });
   const contacted = contacts.byAuthor();
@@ -54,7 +62,9 @@ app.post('/api/search', async (req, res) => {
 // Draft a reply for one lead. Body: { post, scoring, attempt } (attempt goes up on each Redraft)
 app.post('/api/reply', async (req, res) => {
   const { post, scoring } = req.body;
-  if (!post || !scoring) return res.status(400).json({ error: 'post and scoring are required' });
+  if (!post || !scoring || !Array.isArray(scoring.reasons)) {
+    return res.status(400).json({ error: 'post and scoring (with reasons) are required' });
+  }
   res.json(await suggestReply(post, scoring, Number(req.body.attempt) || 0));
 });
 
@@ -74,6 +84,14 @@ app.post('/api/contacts', (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+});
+
+// Unknown API routes and errors (for example invalid JSON) answer in JSON, without a stack trace.
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status < 500 ? 'Bad request' : 'Something went wrong' });
 });
 
 const PORT = process.env.PORT || 3000;
