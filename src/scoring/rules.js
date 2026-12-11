@@ -20,6 +20,8 @@
 //  sensitive: true -> "handle with care" flag, condolence-only reply.
 //  veto: true      -> the lead is dropped no matter the score.
 //  invert: true    -> the weight applies when NONE of the phrases are found.
+//  includeHashtags: true -> this signal also reads #hashtags, even with
+//             ignoreHashtags on. Used for vetoes like #ttc and #nsfw.
 //
 //  ignoreHashtags: true -> phrases are not matched inside #hashtags, so an ad
 //             tagged #newbaby doesn't count as someone's new baby.
@@ -36,6 +38,9 @@
 //      (job loss, money trouble) cut the score hard. Reaching out then is
 //      both unlikely to work and tone-deaf.
 //    - Noise (pets, TV shows, hot takes, ads) is pushed down or vetoed.
+//    - Old news is not a reason to reach out now: "11 years ago" or "back
+//      in 2012" pushes a post down. A pregnancy loss, a negative pregnancy
+//      test or adult content drops the post outright.
 //    - Age only counts when stated. 25-45 is the core buying age, very young
 //      or older adults score lower, minors are excluded outright.
 //
@@ -57,9 +62,13 @@ module.exports = {
       sensitive: false,
       phrases: [
         'new baby', 'newborn', 'was born', 'were born', 'gave birth', 'just had our baby',
-        'had our baby', 'welcomed our', 'welcome to the world', /\b(our|my) (new )?baby (boy|girl)\b/i,
+        'had our baby', 'welcomed our', 'welcome to the world',
         'new dad', 'new mom', 'became a dad', 'became a mom',
-        /\bbaby #?\d\b/i, /\b(twins|triplets|son|daughter|baby) (arrived|is here|are here)\b/i,
+        /\b(thrilled|so happy|proud|excited) to (finally )?be a (mama|mom|mum|mother|dad|daddy|father)\b/i,
+        /\bin love with (my|our) (new )?(baby|son|daughter|baby girl|baby boy)\b/i,
+        // "Our baby girl arrived" counts. "My baby boy is coming home for Christmas" (a grown son)
+        // and "my baby girl" (often a dog) don't, unless they arrived.
+        /\bbaby #?\d\b/i, /\b(twins|triplets|son|daughter|baby|baby boy|baby girl) (arrived|is here|are here)\b/i,
       ],
     },
     {
@@ -67,9 +76,16 @@ module.exports = {
       label: 'Expecting a baby',
       weight: 2,
       sensitive: false,
+      // "Expecting" alone also matches "expecting snow", so it needs a baby nearby,
+      // or "we're expecting" followed by !, an emoji or the end of the line.
       phrases: [
-        'pregnant', 'expecting', 'baby on the way', 'due in', 'due date', 'weeks along',
-        'nursery is done', 'gender reveal',
+        // "Pregnant" only about themselves now: "I convinced him I was pregnant" or gossip don't count.
+        /\b(i'?m|im|i am|we'?re|we’re|we are|she'?s|wife is|partner is) (\w+ )?pregnant\b/i, /\b\d+ weeks pregnant\b/i,
+        'baby on the way', 'weeks along', 'nursery is done', 'gender reveal',
+        /\bexpecting (a baby|a (baby )?(boy|girl)|twins|triplets|our (first|second|third) (baby|child))\b/i,
+        /\b(we're|we’re|we are) expecting( again)?\s*(!|$|\p{Extended_Pictographic})/imu,
+        /\b(baby|she|i|we)\b[^.!?\n]{0,10}\bdue (in|on|any day)\b/i,
+        /\b(my|our|baby's|baby’s) due date\b/i,
       ],
     },
     {
@@ -79,8 +95,10 @@ module.exports = {
       sensitive: false,
       phrases: [
         'bought a house', 'buying a house', 'bought our first', 'first home', 'first house',
-        'homeowner', 'closed on', 'closing on', 'under contract', 'got the keys',
-        'mortgage', 'new home',
+        // Not "closed on Mondays": closing needs a house after it.
+        'homeowner', /\b(closed|closing) on (our|my|the|a) (new |first )?(house|home|place|condo|flat|apartment)\b/i,
+        'under contract', 'got the keys', /\bgot (our )?keys to (our|my|a|the) (new )?(home|house|place|flat|apartment)\b/i,
+        'mortgage', // not "new home": renters move into new homes too
       ],
     },
     {
@@ -88,10 +106,10 @@ module.exports = {
       label: 'Losing a parent',
       weight: 2,
       sensitive: true,
+      // Only their own parent ("my" or "our"), so film plots and "his mother passed away" don't count.
       phrases: [
-        /\blost my (dad|mom|mother|father|mum)\b/i,
-        /\bmy (dad|mom|mother|father|mum) (passed|died)\b/i,
-        /\b(father|mother|dad|mom|mum) passed away\b/i,
+        /\blost (my|our) (dad|mom|mother|father|mum)\b/i,
+        /\b(my|our) (dad|mom|mother|father|mum) (just |has )?(passed|died)\b/i,
       ],
     },
     {
@@ -99,10 +117,12 @@ module.exports = {
       label: 'Starting a business',
       weight: 2,
       sensitive: false,
+      // Needs someone starting one: "minding my own business" and "as a small
+      // business owner" matched before and were never new businesses.
       phrases: [
-        'my own business', 'starting a business', 'started a business', 'launched my',
-        'small business owner', 'hired my first employee', 'signed the lease',
-        'quit my job to start', 'quit corporate', 'running my own',
+        /\b(start|started|starting|open|opened|opening|launch|launched|launching) (my|our) (\w+ ){0,2}(business|company|shop|store|bakery|studio|startup|practice|cafe|café|restaurant|salon)\b/i,
+        'starting a business', 'started a business', 'hired my first employee',
+        'quit my job to start', 'quit corporate',
       ],
     },
     {
@@ -156,7 +176,15 @@ module.exports = {
       label: 'About a pet',
       weight: -4,
       sensitive: false,
-      phrases: ['kitten', 'kittens', 'puppy', 'puppies', 'our cat', 'our dog', 'fur baby'],
+      phrases: ['kitten', 'kittens', 'puppy', 'puppies', 'our cat', 'our dog', 'fur baby', 'furbaby', 'doggo', /🐶|🐱|🐕|🐈|🐾/u],
+    },
+    {
+      id: 'long_ago',
+      label: 'Happened long ago',
+      weight: -3,
+      sensitive: false,
+      // "My dad passed 11 years ago today", "we bought our house back in 2012".
+      phrases: [/\b(years|decades) (ago|since|later)\b/i, 'a year ago', 'anniversary of', /\bback in (19|20)\d\d\b/i, /\b(in|since) (19\d\d|200\d|201\d)\b/i],
     },
     {
       id: 'fiction_or_opinion',
@@ -207,6 +235,47 @@ module.exports = {
         'personalized', 'personalised', 'handmade', 'etsy', 'gift idea', 'baby gift', 'order now',
         'free shipping', 'in stock', 'available now', 'blog', /\b\d+ (tips|steps|ways|things)\b/i,
       ],
+    },
+    {
+      id: 'pregnancy_loss_or_trying',
+      label: 'Pregnancy loss or still trying',
+      weight: 0,
+      veto: true,
+      includeHashtags: true,
+      sensitive: false,
+      // Never a lead. "I thought I was pregnant this time" once got a nursery question.
+      phrases: [
+        'trying to conceive', 'ttc', 'not pregnant', 'negative test',
+        // "I thought for sure I was pregnant this time", "hoping we were pregnant"
+        /\b(thought|hoped|hoping|wished) (for sure )?(that )?(i|we) (was|were|might be) pregnant\b/i,
+        'miscarriage', 'miscarried', 'pregnancy loss', 'chemical pregnancy', 'stillborn', 'stillbirth',
+        'infertility', 'lost the baby', 'lost our baby',
+      ],
+    },
+    {
+      id: 'baby_death',
+      label: 'Death of a baby',
+      weight: 0,
+      veto: true,
+      sensitive: false,
+      // "Investigating the passing of a newborn" once scored as a new baby and got "Huge congratulations".
+      // The death word must sit right next to the baby, so "Dad passed away before meeting my baby" and
+      // "dead tired with a newborn" are not caught. No "dead" or "lost" ("lost sleep").
+      phrases: [
+        /\b(death|passing|loss) of (a|an|the|our|my|their|her|his) (newborn|baby|infant)\b/i,
+        /\b(newborn|baby|infant) (has |had )?(died|passed away|passed)\b/i,
+        'stillborn', 'stillbirth', 'sids', 'cot death', 'crib death',
+      ],
+    },
+    {
+      id: 'adult_content',
+      label: 'Adult content',
+      weight: 0,
+      veto: true,
+      includeHashtags: true,
+      sensitive: false,
+      // Adult posts are often only marked by a tag like #nsfw.
+      phrases: [/nsfw|onlyfans/i, /\bporn/i, 'hentai', '18+'],
     },
   ],
 

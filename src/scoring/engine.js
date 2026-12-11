@@ -54,8 +54,10 @@ function scorePost(post, rules) {
   }
 
   for (const signal of rules.signals) {
+    // invert and includeHashtags signals read the whole post, hashtags included.
+    const haystack = signal.invert || signal.includeHashtags ? fullText : text;
     // Matches either when a phrase is found, or (invert: true) when none is found.
-    const found = findPhrase(signal.invert ? fullText : text, signal.phrases);
+    const found = findPhrase(haystack, signal.phrases);
     const evidence = signal.invert ? (found ? null : 'none of its phrases found') : found;
     if (!evidence) continue;
 
