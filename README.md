@@ -32,7 +32,7 @@ keywords ──► sources (Bluesky, Mastodon, Reddit) ──► scoring engine 
 | `src/sources/mastodon.js` | Official Mastodon API, public hashtag timelines (no account needed). |
 | `src/sources/reddit.js` | Official Reddit Data API, application-only OAuth. |
 | `src/search.js` | Runs every keyword on every chosen platform and removes duplicates. Live data only. |
-| `src/scoring/rules.js` | **The lead rules: signals, phrases, weights, age bands, threshold.** Hand-written. |
+| `src/scoring/rules.js` | **The lead rules: signals, phrases, weights, age bands, threshold.** Drafted with AI help, tuned on live posts (see WRITEUP.md). |
 | `src/scoring/engine.js` | Adds up the weights. Has no opinions of its own. |
 | `src/scoring/age.js` | Reads an age only when the author states it ("I'm 34", "34M"). Never guesses. |
 | `src/replies/suggest.js` | Drafts a reply with Claude if an API key is set, otherwise with `personal.js`. |
