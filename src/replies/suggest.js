@@ -1,9 +1,11 @@
 // Drafts a first reply for one lead.
 //   - With ANTHROPIC_API_KEY set: Claude writes the draft, following the rules in SYSTEM_PROMPT.
-//   - Without it, or if the call fails: a template from templates.js.
+//   - Without it, or if the call fails: a reply built from details in the post (personal.js),
+//     or a plain template from templates.js when the post has nothing specific to use.
 // Either way it is only a draft. A person reviews, edits and posts it themselves.
 
 const templates = require('./templates');
+const { personalReply } = require('./personal');
 const { checkReply } = require('./guardrails');
 
 const MODEL = 'claude-opus-5-5';
@@ -58,7 +60,7 @@ async function fromClaude(post, scoring) {
   return text;
 }
 
-async function suggestReply(post, scoring) {
+async function suggestReply(post, scoring, attempt = 0) {
   let text;
   let source = 'template';
   let error = null;
@@ -70,6 +72,10 @@ async function suggestReply(post, scoring) {
     } catch (err) {
       error = err.message;
     }
+  }
+  if (!text) {
+    text = personalReply(post, scoring, attempt);
+    if (text) source = 'details';
   }
   if (!text) text = fromTemplate(scoring);
 

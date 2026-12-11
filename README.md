@@ -35,7 +35,8 @@ keywords ──► sources (Bluesky, Mastodon, Reddit) ──► scoring engine 
 | `src/scoring/rules.js` | **The lead rules: signals, phrases, weights, age bands, threshold.** Hand-written. |
 | `src/scoring/engine.js` | Adds up the weights. Has no opinions of its own. |
 | `src/scoring/age.js` | Reads an age only when the author states it ("I'm 34", "34M"). Never guesses. |
-| `src/replies/suggest.js` | Drafts a reply with Claude, or from `templates.js` when there is no API key. |
+| `src/replies/suggest.js` | Drafts a reply with Claude if an API key is set, otherwise with `personal.js`. |
+| `src/replies/personal.js` | No-AI replies built from details in the post: the baby's name, girl/boy, twins, first home, the kind of business, who they lost. Wording differs per post, and Redraft gives a new one. |
 | `src/replies/guardrails.js` | Warns if a draft mentions insurance, prices, links and so on. |
 | `src/contacts.js` | Contact log in `data/contacts.json`: who, where, when, what was said. |
 | `public/` | The review screen (plain HTML, CSS and JavaScript, no build step). |

@@ -33,7 +33,7 @@ which keywords can't catch, so a person still reviews every lead.
 "Mark as contacted". The log records who, where, when and the exact words, and later searches flag anyone
 already contacted.
 
-**Tone.** Replies sound like a person: no insurance, links or asks in a first message. Posts about a loss are
+**Tone.** Each reply is built from details in the post itself, like the baby's name, the kind of business or who they lost, so two people rarely get the same message, and no AI or API key is needed. Replies sound like a person: no insurance, links or asks in a first message. Posts about a loss are
 flagged and only get condolences. A word check warns if a draft mentions insurance, prices or links.
 
 **Assumptions,** since my questions weren't answered in time: US and English; replies come from an agent's
@@ -49,10 +49,10 @@ personal account; free API tiers are fine for a demo.
 
 ## Where AI helped, and where it got things wrong
 
-I used Claude as a coding assistant. It wrote most of the plumbing (API clients, server, review screen, tests)
+I used Claude as a coding assistant. It wrote most of the plumbing (API clients, server, review screen, reply builder, tests)
 and drafted the first scoring rules. I tested everything on live Bluesky and Mastodon results, flagged the bad
 leads, and we tightened the rules until the tests in `test/rules.test.js` pinned down the cases I care about.
-Reply drafts can also come from Claude, with strict rules in its prompt.
+Replies are built from each post's details without AI; if an API key is set, Claude can write them instead, with strict rules in its prompt.
 
 Where it got things wrong:
 - It assumed Bluesky search works without signing in. It returned 403, so sign-in had to be added.

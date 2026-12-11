@@ -25,7 +25,7 @@ function formatDate(iso) {
 async function loadStatus() {
   const s = await api('/api/status');
   const box = $('#status');
-  box.textContent = `Bluesky: ${s.sources.bluesky} · Reddit: ${s.sources.reddit} · Mastodon: ${s.sources.mastodon} · Replies: ${s.aiReplies ? 'drafted by Claude' : 'templates'}`;
+  box.textContent = `Bluesky: ${s.sources.bluesky} · Reddit: ${s.sources.reddit} · Mastodon: ${s.sources.mastodon} · Replies: ${s.aiReplies ? 'drafted by Claude' : 'built from post details'}`;
   if (s.ruleProblems.length) {
     const list = document.createElement('ul');
     for (const p of s.ruleProblems) {
@@ -138,13 +138,17 @@ function renderLead(lead) {
 
 // ---------- Reply review ----------
 
-async function draft(card, lead) {
+async function draft(card, lead, attempt = 0) {
   const textarea = $('textarea', card);
   textarea.value = 'Drafting…';
-  const reply = await api('/api/reply', { post: lead.post, scoring: lead.scoring });
+  const reply = await api('/api/reply', { post: lead.post, scoring: lead.scoring, attempt });
   textarea.value = reply.text;
   $('.reply-source', card).textContent =
-    reply.source === 'ai' ? '(drafted by Claude, please review)' : '(from template)';
+    reply.source === 'ai'
+      ? '(drafted by Claude, please review)'
+      : reply.source === 'details'
+        ? '(written from details in the post, please review)'
+        : '(from template)';
   showFlagged(card, reply.flaggedWords);
 }
 
@@ -189,7 +193,8 @@ function setupReply(card, lead) {
     $('.mark', card).textContent = 'Contacted';
   }
 
-  $('.redraft', card).addEventListener('click', () => draft(card, lead));
+  let attempts = 0;
+  $('.redraft', card).addEventListener('click', () => draft(card, lead, ++attempts));
   $('.skip', card).addEventListener('click', () => card.remove());
 }
 

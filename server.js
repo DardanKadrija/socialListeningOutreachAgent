@@ -51,11 +51,11 @@ app.post('/api/search', async (req, res) => {
   res.json({ keywords, notices, leads });
 });
 
-// Draft a reply for one lead. Body: { post, scoring }
+// Draft a reply for one lead. Body: { post, scoring, attempt } (attempt goes up on each Redraft)
 app.post('/api/reply', async (req, res) => {
   const { post, scoring } = req.body;
   if (!post || !scoring) return res.status(400).json({ error: 'post and scoring are required' });
-  res.json(await suggestReply(post, scoring));
+  res.json(await suggestReply(post, scoring, Number(req.body.attempt) || 0));
 });
 
 // Re-check a reply after the reviewer edits it. Body: { text }
