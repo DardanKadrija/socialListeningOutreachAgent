@@ -26,16 +26,37 @@ function findAgeBand(age, bands) {
   return (bands || []).find((band) => age >= band.min && age <= band.max) || null;
 }
 
+// "#NewBaby" is often just a tag on an ad or article, not the person's own news.
+function removeHashtags(text) {
+  return text.replace(/#[\w&]+/g, ' ');
+}
+
+function daysOld(post) {
+  const created = new Date(post.createdAt);
+  if (Number.isNaN(created.getTime())) return 0;
+  return (Date.now() - created.getTime()) / (24 * 60 * 60 * 1000);
+}
+
 function scorePost(post, rules) {
-  const text = `${post.title || ''}\n${post.text || ''}`;
+  const fullText = `${post.title || ''}\n${post.text || ''}`;
+  const text = rules.ignoreHashtags ? removeHashtags(fullText) : fullText;
   const reasons = []; // what added or removed points, shown in the UI
   const warnings = [];
   let score = 0;
   let sensitive = false;
   let vetoed = false;
 
+  // Too old to reply to: drop it.
+  // Sample posts are exempt, so the demo data never goes stale.
+  if (rules.maxAgeDays && !post.isSample && daysOld(post) > rules.maxAgeDays) {
+    vetoed = true;
+    reasons.push({ id: 'too_old', label: `Older than ${rules.maxAgeDays} days`, weight: 0, evidence: post.createdAt, veto: true });
+  }
+
   for (const signal of rules.signals) {
-    const evidence = findPhrase(text, signal.phrases);
+    // Matches either when a phrase is found, or (invert: true) when none is found.
+    const found = findPhrase(signal.invert ? fullText : text, signal.phrases);
+    const evidence = signal.invert ? (found ? null : 'none of its phrases found') : found;
     if (!evidence) continue;
 
     if (signal.weight === null || signal.weight === undefined) {
@@ -48,7 +69,7 @@ function scorePost(post, rules) {
     reasons.push({ id: signal.id, label: signal.label, weight, evidence, veto: Boolean(signal.veto) });
   }
 
-  const stated = findStatedAge(text);
+  const stated = findStatedAge(fullText);
   if (stated) {
     const band = findAgeBand(stated.age, rules.ageBands);
     if (band) {

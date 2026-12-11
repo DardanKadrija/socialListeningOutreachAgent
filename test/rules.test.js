@@ -7,7 +7,7 @@ const rules = require('../src/scoring/rules');
 const { scorePost, checkRules } = require('../src/scoring/engine');
 const samples = require('../data/sample-posts.json');
 
-const byId = (n) => samples.find((p) => p.id.endsWith(`:${n}`));
+const byId = (n) => ({ ...samples.find((p) => p.id.endsWith(`:${n}`)), isSample: true });
 const passes = (n) => scorePost(byId(n), rules).passes;
 
 test('the rules file is complete', () => {
@@ -33,4 +33,32 @@ test('a loss passes but is flagged sensitive', () => {
   const r = scorePost(byId('06'), rules);
   assert.ok(r.passes);
   assert.ok(r.sensitive);
+});
+
+// Cases seen in real Bluesky and Mastodon results (reworded).
+const live = (text, daysAgo = 1) => ({ title: '', text, createdAt: new Date(Date.now() - daysAgo * 864e5).toISOString() });
+
+test('drops ads that only tag #newbaby', () => {
+  const r = scorePost(live('Handmade wooden name puzzle, personalized birthday gift for kids #toddlertoys #babygift #newbaby'), rules);
+  assert.equal(r.passes, false);
+});
+
+test('drops parenting articles with links', () => {
+  const r = scorePost(live('No amount of preparation readies a toddler for sharing you. #NewBaby https://example-blog.org/prepare-toddler-for-new-baby'), rules);
+  assert.equal(r.passes, false);
+});
+
+test('drops posts where #newbaby is just a word in a joke', () => {
+  const r = scorePost(live('Talk me out of registering the domain newbaby.fly, I do not need a third domain'), rules);
+  assert.equal(r.passes, false);
+});
+
+test('drops posts older than maxAgeDays', () => {
+  const r = scorePost(live('Our baby girl was born this morning!', 60), rules);
+  assert.equal(r.passes, false);
+});
+
+test('still keeps a real announcement with hashtags', () => {
+  const r = scorePost(live('Welcome to the world, little Theo! Born this morning. Mom and baby are healthy and I am a mess of happy tears. #newdad'), rules);
+  assert.equal(r.passes, true);
 });

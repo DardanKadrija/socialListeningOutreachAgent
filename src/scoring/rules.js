@@ -19,6 +19,11 @@
 //
 //  sensitive: true -> "handle with care" flag, condolence-only reply.
 //  veto: true      -> the lead is dropped no matter the score.
+//  invert: true    -> the weight applies when NONE of the phrases are found.
+//
+//  ignoreHashtags: true -> phrases are not matched inside #hashtags, so an ad
+//             tagged #newbaby doesn't count as someone's new baby.
+//  maxAgeDays     -> older posts are dropped: too late to reply.
 //
 //  THE THINKING BEHIND THE NUMBERS
 //    - Life events that add a dependant or a big debt score highest
@@ -40,6 +45,8 @@
 
 module.exports = {
   minScore: 2,
+  ignoreHashtags: true,
+  maxAgeDays: 30,
 
   signals: [
     // ---------- Life events (the four from the brief, plus two) ----------
@@ -51,8 +58,8 @@ module.exports = {
       phrases: [
         'new baby', 'newborn', 'was born', 'were born', 'gave birth', 'just had our baby',
         'had our baby', 'welcomed our', 'welcome to the world', 'baby boy', 'baby girl',
-        'newdad', 'newmom', 'new dad', 'new mom', 'newbaby', 'became a dad', 'became a mom',
-        /\bbaby #?\d\b/i, /\b(twins|triplets) (arrived|are here)\b/i,
+        'new dad', 'new mom', 'became a dad', 'became a mom',
+        /\bbaby #?\d\b/i, /\b(twins|triplets|son|daughter|baby) (arrived|is here|are here)\b/i,
       ],
     },
     {
@@ -72,7 +79,7 @@ module.exports = {
       sensitive: false,
       phrases: [
         'bought a house', 'buying a house', 'bought our first', 'first home', 'first house',
-        'firsthome', 'homeowner', 'closed on', 'closing on', 'under contract', 'got the keys',
+        'homeowner', 'closed on', 'closing on', 'under contract', 'got the keys',
         'mortgage', 'new home',
       ],
     },
@@ -159,6 +166,24 @@ module.exports = {
       phrases: ['the show', 'episode', 'season finale', 'the finale', 'storyline', 'hot take', 'is a scam'],
     },
 
+    {
+      id: 'not_about_themselves',
+      label: 'Not about themselves',
+      weight: -2,
+      invert: true,
+      sensitive: false,
+      // Real news is told in the first person. Articles, ads and tips usually aren't.
+      phrases: [/\b(i|i'm|im|i've|my|me|we|we're|we've|our|us)\b/i],
+    },
+    {
+      id: 'has_link',
+      label: 'Shares a link',
+      weight: -2,
+      sensitive: false,
+      // People announcing their own news rarely link out. Blogs and shops do.
+      phrases: [/https?:\/\//i, /\bwww\./i, /\b[a-z0-9-]+\.(com|org|net|site|shop|store|blog)\b/i],
+    },
+
     // ---------- Vetoes: not a person sharing their own news ----------
     {
       id: 'ad_or_sale',
@@ -166,7 +191,11 @@ module.exports = {
       weight: 0,
       veto: true,
       sensitive: false,
-      phrases: ['for sale', 'selling', 'dm me', 'link in bio', 'shop now', 'giveaway', 'discount code', 'use code'],
+      phrases: [
+        'for sale', 'selling', 'dm me', 'link in bio', 'shop now', 'giveaway', 'discount code', 'use code',
+        'personalized', 'personalised', 'handmade', 'etsy', 'gift idea', 'baby gift', 'order now',
+        'free shipping', 'in stock', 'available now', 'blog', /\b\d+ (tips|steps|ways|things)\b/i,
+      ],
     },
   ],
 
