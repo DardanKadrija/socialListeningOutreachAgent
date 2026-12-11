@@ -1,6 +1,6 @@
 # Social Listening Outreach Agent
 
-Type a few keywords or hashtags. The app finds public posts about them on Bluesky and Reddit,
+Type a few keywords or hashtags. The app finds public posts about them on Bluesky, Mastodon and Reddit,
 scores each author as a lead with hand-written rules, and drafts a short, human first reply.
 A person reviews every reply, copies it, and posts it themselves. **Nothing is sent automatically.**
 
@@ -19,7 +19,7 @@ Needs Node 22 or newer. With no credentials at all, the app still runs on the sa
 ## How it works
 
 ```
-keywords ──► sources (Bluesky, Reddit, or sample data) ──► scoring engine + rules.js ──► review screen
+keywords ──► sources (Bluesky, Mastodon, Reddit, or sample data) ──► scoring engine + rules.js ──► review screen
                                                                                      │
                                                        reply draft (Claude or template) + word check
                                                                                      │
@@ -29,6 +29,7 @@ keywords ──► sources (Bluesky, Reddit, or sample data) ──► scoring e
 | File | What it does |
 |---|---|
 | `src/sources/bluesky.js` | Official AT Protocol `searchPosts`. Signs in with an app password if one is set. |
+| `src/sources/mastodon.js` | Official Mastodon API, public hashtag timelines (no account needed). |
 | `src/sources/reddit.js` | Official Reddit Data API, application-only OAuth. |
 | `src/sources/sample.js` | Saved sample posts, used as a fallback. Marked "Sample" in the UI. |
 | `src/search.js` | Runs every keyword on every chosen platform and removes duplicates. |

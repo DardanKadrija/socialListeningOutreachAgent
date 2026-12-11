@@ -2,15 +2,16 @@
 
 ## What it does
 
-You type a few keywords or hashtags. The app searches public posts on Bluesky and Reddit through their
-official APIs, scores each author as a lead with weighted rules, and drafts a short,
+You type a few keywords or hashtags. The app searches public posts on Bluesky, Mastodon and Reddit through
+their official APIs, scores each author as a lead with weighted rules, and drafts a short,
 human first reply for each lead that passes. A reviewer edits the reply, posts it themselves, and logs
 the contact. Nothing is ever sent by the app.
 
 ## Decisions and why
 
-**Official APIs only: Bluesky and Reddit.** The brief allows only public data and official APIs.
-Bluesky's search API is free with a signed-in app password. Reddit has an official Data API, but it
+**Official APIs only: Bluesky, Mastodon and Reddit.** The brief allows only public data and official APIs.
+Bluesky's search API is free with a signed-in app password. Mastodon's public hashtag timelines need
+no account at all, so a keyword like "new baby" becomes #newbaby. Reddit has an official Data API, but it
 stopped accepting new access requests on Oct 31, 2026, so Reddit runs on saved sample data unless
 credentials already exist. Every source falls back to sample posts if it fails, so the demo never breaks,
 and sample posts are clearly badged in the UI.
@@ -30,6 +31,10 @@ new baby, a house purchase or a job loss. Each signal has a weight, and the scor
 for the author's age band. A lead passes above a threshold. This makes combinations work the way they
 should: a new baby is good (+0.5), but a new baby plus a stated age of 21 (−1) is not, and a new baby plus
 age 45 (+1.2) plus unemployed (−2.5) is not either. The final weights follow the same idea on a different scale: life events that add a dependant or a big debt score highest (new baby +3, house +2.5), business and marriage less, and anything suggesting someone can't take on a new monthly cost right now cuts hard (unemployed −3). Noise like pets, TV shows and ads is pushed down or vetoed, and a stated age of 25–45 adds a point. A lead needs a score of 2: one strong life event passes alone, a weaker one needs a second signal.
+Testing on live data changed the rules a lot. The first version passed 90 of 108 real posts for "new baby",
+mostly shops and parenting blogs tagging #newbaby. So the filter now ignores words inside hashtags, cuts
+posts with links or with no first-person words ("I", "my", "our"), vetoes shop language, and drops posts
+older than 30 days, since a reply weeks later is too late.
 Two rules keep it honest: age and job status count only when the post states them outright, never guessed,
 and every lead card shows which signals fired and what each added, so any score can be explained.
 All weights live in one file (`src/scoring/rules.js`), so tuning them is a one-line change.
@@ -52,7 +57,7 @@ agent's personal account; free API tiers plus sample data are fine for the demo.
 - Recency and engagement in the score, plus a daily scheduled search that queues new leads.
 - Team features: logins, assigning leads to agents, and the contact log in a shared database or the CRM.
 - Spanish-language rules for the Puerto Rico team.
-- More official sources (Mastodon, YouTube comments API).
+- More official sources (YouTube comments API), and searching several Mastodon servers, not just one.
 
 ## Where AI helped, and where it got things wrong
 
@@ -71,4 +76,6 @@ Where it got things wrong:
   match the whole phrase.
 - Its first reply templates said "Congratulations, there!" when a handle wasn't a real name.
 - It couldn't reach Bluesky or Reddit from its own sandbox, so live testing had to happen on my machine.
+- Its first draft of the rules looked fine on the sample posts but let through 90 of 108 live results,
+  mostly ads and blog posts tagged #newbaby. The sample data was too clean. Real data exposed it.
 - TODO: anything else you noticed.
